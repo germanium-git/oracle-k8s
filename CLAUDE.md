@@ -54,4 +54,4 @@ Things that are easy to get wrong:
 - Everything is in the root compartment: `compartment_id` is `TENANCY_OCID`. `COMPARTMENT_OCID` and `vcn_cidr` in `variables.tf` are unused.
 - `.terraform.lock.hcl` is gitignored, so the root provider versions are pinned exactly in `provider.tf`.
 
-What runs on the VMs (Docker, Portainer, InfluxDB, certificates) is set up by hand, following `Influx.md`; Terraform doesn't manage it.
+What runs on the VMs (Docker, Portainer, InfluxDB, certificates) is set up by hand, following `Influx.md`; Terraform doesn't manage it. Their current state, SSH access and routine tasks are in the [GitHub wiki](https://github.com/germanium-git/oracle-vm/wiki), a separate git repo (`oracle-vm.wiki.git`) without PRs: update it after changing something on a VM.

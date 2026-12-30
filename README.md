@@ -3,7 +3,7 @@
 Terraform for small virtual machines in Oracle Cloud (OCI, Always Free tier),
 with DNS records in Cloudflare.
 
-What runs on the VMs and how to log in: [VM wiki](docs/wiki.md).
+What runs on the VMs and how to log in: [VM wiki](https://github.com/germanium-git/oracle-vm/wiki).
 
 ## What it creates
 
@@ -27,7 +27,6 @@ terraform/            root module (state in Terraform Cloud: mygermanium/oracle-
   modules/cloudFlareDnsRecord/ A records
 .github/workflows/    CI (see below)
 scripts/              secret renewal walkthrough
-docs/wiki.md          VM wiki: status, SSH access, routine tasks
 Influx.md             manual setup of Docker, Portainer and InfluxDB on a VM
 ```
 
