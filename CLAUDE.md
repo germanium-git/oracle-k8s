@@ -50,7 +50,7 @@ Things that are easy to get wrong:
 - `zone` is a zero-based index into the availability domains: `zone = 2` is AD-3.
 - `virtualMachine.tf` ignores changes to `shape_config` and the image ID, so editing `cpu_count`, `memory_gb` or the image has no effect on existing VMs. This is intentional for the image: applying a new one would replace the boot volume.
 - NSG rules are always TCP ingress. The module hardcodes the protocol; `protocol` in `main.tf` isn't declared in the module and is ignored.
-- The subnet also uses the VCN's default security list, which Terraform doesn't manage. OCI allows traffic that either the list or the NSG permits, so check both when working on access.
+- OCI allows traffic that either the subnet's security list or the NSG permits. Open TCP ports only through `nsg_rules`; the security list (`oci_core_security_list.sl`) holds just ICMP and the egress rule that all outbound traffic depends on. The VCN's default security list allows SSH from anywhere, so don't attach it to a subnet.
 - Everything is in the root compartment: `compartment_id` is `TENANCY_OCID`. `COMPARTMENT_OCID` and `vcn_cidr` in `variables.tf` are unused.
 - `.terraform.lock.hcl` is gitignored, so the root provider versions are pinned exactly in `provider.tf`.
 

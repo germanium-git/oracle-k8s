@@ -8,14 +8,13 @@ with DNS records in Cloudflare.
 | Resource | Details |
 |:---------|:--------|
 | VMs | `uran`, `neptun`: `VM.Standard.E2.1.Micro`, Ubuntu 24.04, 50 GB boot + 50 GB block volume each |
-| Network | VCN `vcn_01` (10.1.0.0/16), `subnet1`, NSG allowing 22, 80, 1022, 8086 (InfluxDB), 9443 (Portainer) |
+| Network | VCN `vcn_01` (10.1.0.0/16), `subnet1`, NSG allowing 80 from anywhere and 22, 1022, 8086 (InfluxDB), 9443 (Portainer) from one admin IP |
 | DNS | Cloudflare A record per VM (`uran`, `neptun`) |
 
 Everything is in the **root compartment**, region **eu-frankfurt-1**, AD-3.
 In the OCI console: *Compute → Instances*, compartment = tenancy (root).
 
-The repo was called `oracle-k8s` until December 2026. The Terraform Cloud token still carries
-that name; its next renewal creates it as `gh-oracle-vm`.
+The repo was called `oracle-k8s` until December 2026.
 
 ## Layout
 
@@ -48,7 +47,7 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 
 | Secret | Purpose | Where it comes from | Expires |
 |:-------|:--------|:--------------------|:--------|
-| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-vm`) | Terraform Cloud → User settings → Tokens (`gh-oracle-k8s`) | 2027-12-30 |
+| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-vm`) | Terraform Cloud → User settings → Tokens (`gh-oracle-vm`) | 2027-12-30 |
 | `TF_PRIVATE_KEY` | OCI API key, private part | OCI console → My profile → Tokens and keys → API keys | never (rotate yearly) |
 | `TF_FINGERPRINT` | Fingerprint of that API key | same API key | — |
 | `TF_USER_OCID` | OCI user the API key belongs to | same API key, configuration file preview | — |
