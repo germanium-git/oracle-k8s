@@ -1,5 +1,42 @@
-# VMs in OCI
-Virtual machines in Oracle Cloud
+# oracle-k8s
+
+Terraform for small virtual machines in Oracle Cloud (OCI, Always Free tier),
+with DNS records in Cloudflare.
+
+## What it creates
+
+| Resource | Details |
+|:---------|:--------|
+| VMs | `uran`, `neptun`: `VM.Standard.E2.1.Micro`, Ubuntu 24.04, 50 GB boot + 50 GB block volume each |
+| Network | VCN `vcn_01` (10.1.0.0/16), `subnet1`, NSG allowing 22, 80, 1022, 8086 (InfluxDB), 9443 (Portainer) |
+| DNS | Cloudflare A record per VM (`uran`, `neptun`) |
+
+Everything is in the **root compartment**, region **eu-frankfurt-1**, AD-3.
+In the OCI console: *Compute → Instances*, compartment = tenancy (root).
+
+Despite the repo name there is no Kubernetes cluster yet. The ARM
+`control1`/`control2` nodes are commented out in `terraform/main.tf`.
+
+## Layout
+
+```
+terraform/            root module (state in Terraform Cloud: mygermanium/oracle-k8s)
+  modules/virtualNetwork/      VCN, subnet, internet gateway, NSG
+  modules/virtualMachine/      instances + block volumes
+  modules/cloudFlareDnsRecord/ A records
+.github/workflows/    CI (see below)
+scripts/              secret renewal walkthrough
+Influx.md             manual setup of Docker, Portainer and InfluxDB on a VM
+```
+
+## Workflow
+
+1. Open a PR against `main`: **plan** runs and posts the plan to the PR.
+2. Approve the PR (from an account other than the author's): **apply** runs.
+3. **destroy** is manual only (`workflow_dispatch`).
+
+New VMs get the newest Ubuntu 24.04 image. Image changes are ignored for existing
+VMs, because applying one would replace the boot volume.
 
 ## Secrets
 
