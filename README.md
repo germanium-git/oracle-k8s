@@ -32,7 +32,8 @@ Influx.md             manual setup of Docker, Portainer and InfluxDB on a VM
 ## Workflow
 
 1. Open a PR against `main`: **plan** runs and posts the plan to the PR.
-2. Approve the PR (from an account other than the author's): **apply** runs.
+2. Approve the PR as `germanium-git` or `czpene1` (not the PR's author): **apply** runs.
+   Approvals from other accounts don't start it (list in `apply.yml`).
 3. **destroy** is manual only (`workflow_dispatch`).
 
 New VMs get the newest Ubuntu 24.04 image. Image changes are ignored for existing
