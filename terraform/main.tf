@@ -80,28 +80,6 @@ module "virtual_machine" {
 
   compartment_id = var.TENANCY_OCID
   vm_config = {
-    /*
-        control1 = {
-            shape       = "VM.Standard.A1.Flex"
-            cpu_count   = 2
-            memory_gb   = 12
-            image_id    = "ocid1.image.oc1.eu-frankfurt-1.aaaaaaaaxp2zqotv37r4zycmwfqywcujsh4scenphjjs5w2ozakmidg3vs6q"
-            subnet_id   = module.virtual_network.subnet["subnet1"].id
-            nsg_ids     = toset([module.virtual_network.nsg["vcn1"].id])
-            ssh_key     = file("sshkey/petr.nemec@gmx.com_2023-05-21T20_18_59.854Z_putty.pub")
-            zone        = 2
-        }
-        control2 = {
-            shape       = "VM.Standard.A1.Flex"
-            cpu_count   = 2
-            memory_gb   = 12
-            image_id    = "ocid1.image.oc1.eu-frankfurt-1.aaaaaaaaxp2zqotv37r4zycmwfqywcujsh4scenphjjs5w2ozakmidg3vs6q"
-            subnet_id   = module.virtual_network.subnet["subnet1"].id
-            nsg_ids     = toset([module.virtual_network.nsg["vcn1"].id])
-            ssh_key     = file("sshkey/petr.nemec@gmx.com_2023-05-21T20_18_59.854Z_putty.pub")
-            zone        = 2
-        }
-        */
     uran = {
       shape      = "VM.Standard.E2.1.Micro"
       cpu_count  = 1

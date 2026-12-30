@@ -1,4 +1,4 @@
-# oracle-k8s
+# oracle-vm
 
 Terraform for small virtual machines in Oracle Cloud (OCI, Always Free tier),
 with DNS records in Cloudflare.
@@ -14,13 +14,13 @@ with DNS records in Cloudflare.
 Everything is in the **root compartment**, region **eu-frankfurt-1**, AD-3.
 In the OCI console: *Compute → Instances*, compartment = tenancy (root).
 
-Despite the repo name there is no Kubernetes cluster yet. The ARM
-`control1`/`control2` nodes are commented out in `terraform/main.tf`.
+The repo was called `oracle-k8s` until December 2026. The current API tokens still carry
+that name; the next renewal creates them as `oracle-vm`.
 
 ## Layout
 
 ```
-terraform/            root module (state in Terraform Cloud: mygermanium/oracle-k8s)
+terraform/            root module (state in Terraform Cloud: mygermanium/oracle-vm)
   modules/virtualNetwork/      VCN, subnet, internet gateway, NSG
   modules/virtualMachine/      instances + block volumes
   modules/cloudFlareDnsRecord/ A records
@@ -47,7 +47,7 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 
 | Secret | Purpose | Where it comes from | Expires |
 |:-------|:--------|:--------------------|:--------|
-| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-k8s`) | Terraform Cloud → User settings → Tokens (`gh-oracle-k8s`) | 2027-12-30 |
+| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-vm`) | Terraform Cloud → User settings → Tokens (`gh-oracle-k8s`) | 2027-12-30 |
 | `TF_PRIVATE_KEY` | OCI API key, private part | OCI console → My profile → Tokens and keys → API keys | never (rotate yearly) |
 | `TF_FINGERPRINT` | Fingerprint of that API key | same API key | — |
 | `TF_USER_OCID` | OCI user the API key belongs to | same API key, configuration file preview | — |
@@ -59,7 +59,7 @@ PR comments and the plan artifact download use the built-in `github.token`, whic
 run, so there is nothing to renew. The `permissions` block in each workflow sets what it can do.
 
 `TF_COMPARTMENT_OCID` is referenced by the workflows but not used by the Terraform code
-(`terraform/compartment.tf` is commented out), so it is not set.
+(everything is in the root compartment), so it is not set.
 
 ### Renewing secrets
 

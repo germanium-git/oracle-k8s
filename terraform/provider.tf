@@ -13,7 +13,7 @@ terraform {
     # The name of your Terraform Cloud organization.
     organization = "mygermanium"
     workspaces {
-      name = "oracle-k8s"
+      name = "oracle-vm"
     }
   }
   required_version = "1.10.5"
