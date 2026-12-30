@@ -24,7 +24,7 @@ jobs:
       github.event.review.state == 'approved' &&
       contains(fromJSON('["germanium-git", "czpene1"]'), github.event.review.user.login)
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Get PR ID
         id: pr-id
