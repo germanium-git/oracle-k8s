@@ -14,8 +14,8 @@ with DNS records in Cloudflare.
 Everything is in the **root compartment**, region **eu-frankfurt-1**, AD-3.
 In the OCI console: *Compute → Instances*, compartment = tenancy (root).
 
-The repo was called `oracle-k8s` until December 2026. The current API tokens still carry
-that name; the next renewal creates them as `oracle-vm`.
+The repo was called `oracle-k8s` until December 2026. The Terraform Cloud token still carries
+that name; its next renewal creates it as `gh-oracle-vm`.
 
 ## Layout
 
@@ -53,7 +53,7 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 | `TF_FINGERPRINT` | Fingerprint of that API key | same API key | — |
 | `TF_USER_OCID` | OCI user the API key belongs to | same API key, configuration file preview | — |
 | `TF_TENANCY_OCID` | OCI tenancy | same API key, configuration file preview | — |
-| `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-k8s terraform 2026-11-20`, Zone Read + DNS Edit) | 2027-11-20 |
+| `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-vm-terraform`, DNS Edit on `germanium.cz`) | 2027-12-30 |
 | `TF_CLOUDFLARE_ZONE_ID` | Cloudflare zone of those records | Cloudflare → domain → Overview → Zone ID | — |
 | `TF_PLAN_PASSPHRASE` | Encrypts the plan artifact between plan and apply | random, see below | never |
 
