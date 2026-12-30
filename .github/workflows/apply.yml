@@ -18,7 +18,11 @@ jobs:
   terraform_apply:
     runs-on: ubuntu-latest
     environment: test
-    if: github.event.review.state == 'approved'
+    # The repo is public, so anyone can submit an approving review. Only these
+    # accounts may start an apply.
+    if: >-
+      github.event.review.state == 'approved' &&
+      contains(fromJSON('["germanium-git", "czpene1"]'), github.event.review.user.login)
     steps:
       - uses: actions/checkout@v4
 
