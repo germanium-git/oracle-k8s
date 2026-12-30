@@ -36,7 +36,10 @@ resource "oci_core_instance" "vm" {
 
   lifecycle {
     ignore_changes = [
-      shape_config
+      shape_config,
+      # image.tf always picks the newest Ubuntu image; applying it to an existing
+      # VM would replace its boot volume. New VMs still get the latest image.
+      source_details[0].source_id
     ]
   }
 
