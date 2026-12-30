@@ -6,13 +6,13 @@ How changes are planned and applied is described in the [README](../README.md).
 ## Status update: 2026-12-30
 
 - **`uran`:** the unused TP-Link Omada Controller was removed, with its MongoDB and Java. Nothing else runs there.
-- **Both VMs:** all Ubuntu packages upgraded and the VMs rebooted.
+- **Both VMs:** all Ubuntu packages upgraded, 2 GB swap added and the VMs rebooted.
 - **SSH:** limited to the admin IP. Before, the VCN's default security list applied as well.
 
 | VM | OS | Kernel | Last reboot |
 |:---|:---|:-------|:------------|
-| `uran` | TODO-AFTER-UPGRADE | TODO-AFTER-UPGRADE | TODO-AFTER-UPGRADE |
-| `neptun` | TODO-AFTER-UPGRADE | TODO-AFTER-UPGRADE | TODO-AFTER-UPGRADE |
+| `uran` | Ubuntu 24.04.5 LTS | 7.0.0-1021-oracle | 2026-12-30 12:56 UTC |
+| `neptun` | Ubuntu 24.04.5 LTS | 7.0.0-1021-oracle | 2026-12-30 13:08 UTC |
 
 ## Virtual machines
 
@@ -23,7 +23,7 @@ How changes are planned and applied is described in the [README](../README.md).
 | **What runs there** | only the system | Docker, Portainer (`https://neptun.germanium.cz:9443`) |
 | **Shape** | `VM.Standard.E2.1.Micro` | `VM.Standard.E2.1.Micro` |
 | **CPU** | 1/8 OCPU, can burst (seen as 2 vCPUs) | 1/8 OCPU, can burst (seen as 2 vCPUs) |
-| **Memory** | 1 GB (956 MB usable), no swap | 1 GB (952 MB usable), no swap |
+| **Memory** | 1 GB (952 MB usable) + 2 GB swap | 1 GB (952 MB usable) + 2 GB swap |
 | **Disks** | 50 GB system, 50 GB data on `/mnt/sdb1` | 50 GB system, 50 GB data on `/mnt/sdb1` |
 
 Both are in Frankfurt (`eu-frankfurt-1`, AD-3) and run Ubuntu 24.04 LTS. They are small: package
@@ -127,7 +127,7 @@ The CI workflows have no rebuild option, and a newer image alone doesn't trigger
 
 - **No backups that we know of.** Always Free includes five volume backups.
 - **Data disks are empty** and unused on both VMs.
-- **No swap**, so a program that needs more than about 0.5 GB can run the VM out of memory.
+- **Little memory:** about 0.5 GB is free. The 2 GB swap covers short peaks, but it is slow.
 - **No room for more disks:** the four 50 GB volumes use the whole 200 GB Always Free storage.
 - **Oracle may reclaim idle Always Free VMs:** over 7 days, CPU (95th percentile) and network use both under 20%.
 - **InfluxDB isn't installed**, although its port is open to the admin IP.
