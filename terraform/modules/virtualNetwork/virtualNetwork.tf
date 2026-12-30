@@ -15,8 +15,46 @@ resource "oci_core_subnet" "subnet" {
   compartment_id = var.compartment_id
   vcn_id         = oci_core_vcn.vcn[each.value.vcn_key].id
 
-  security_list_ids = [oci_core_vcn.vcn[each.value.vcn_key].default_security_list_id]
+  security_list_ids = [oci_core_security_list.sl[each.value.vcn_key].id]
   route_table_id    = oci_core_route_table.rt[each.value.vcn_key].id
+}
+
+
+# Used instead of the VCN's default security list, which allows SSH from anywhere.
+# OCI allows traffic that either the security list or an NSG permits, so TCP
+# ports are opened only in nsg_rules. The NSG has no egress rules: the VMs'
+# outbound traffic depends on the egress rule here.
+resource "oci_core_security_list" "sl" {
+  for_each = var.vcn_config
+
+  compartment_id = var.compartment_id
+  vcn_id         = oci_core_vcn.vcn[each.key].id
+  display_name   = "${each.value.name}-sl"
+
+  egress_security_rules {
+    description = "all outbound"
+    destination = "0.0.0.0/0"
+    protocol    = "all"
+  }
+
+  ingress_security_rules {
+    description = "path MTU discovery"
+    source      = "0.0.0.0/0"
+    protocol    = "1"
+    icmp_options {
+      type = 3
+      code = 4
+    }
+  }
+
+  ingress_security_rules {
+    description = "destination unreachable from the VCN"
+    source      = each.value.vcn_cidr
+    protocol    = "1"
+    icmp_options {
+      type = 3
+    }
+  }
 }
 
 
