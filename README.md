@@ -47,7 +47,7 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 
 | Secret | Purpose | Where it comes from | Expires |
 |:-------|:--------|:--------------------|:--------|
-| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-k8s`) | Terraform Cloud → User settings → Tokens (`gh-oracle-k8s`) | |
+| `TF_API_TOKEN` | Terraform Cloud login (remote state, workspace `mygermanium/oracle-k8s`) | Terraform Cloud → User settings → Tokens (`gh-oracle-k8s`) | 2027-12-30 |
 | `TF_PRIVATE_KEY` | OCI API key, private part | OCI console → My profile → Tokens and keys → API keys | never (rotate yearly) |
 | `TF_FINGERPRINT` | Fingerprint of that API key | same API key | — |
 | `TF_USER_OCID` | OCI user the API key belongs to | same API key, configuration file preview | — |
