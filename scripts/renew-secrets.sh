@@ -10,7 +10,6 @@
 #   scripts/renew-secrets.sh tf          # TF_API_TOKEN            (Terraform Cloud)
 #   scripts/renew-secrets.sh oci         # TF_PRIVATE_KEY, TF_FINGERPRINT, TF_USER_OCID, TF_TENANCY_OCID
 #   scripts/renew-secrets.sh cloudflare  # TF_CLOUDFLARE_API_TOKEN, TF_CLOUDFLARE_ZONE_ID
-#   scripts/renew-secrets.sh github      # GH_TOKEN                (GitHub fine-grained PAT)
 #   scripts/renew-secrets.sh verify      # only run the verification plan
 #
 # Secrets are stored as GitHub Actions secrets and, if you agree, also as
@@ -27,12 +26,11 @@ TFC_WORKSPACE="oracle-k8s"
 TFC_TOKEN_NAME="gh-oracle-k8s"
 OCI_REGION="eu-frankfurt-1"
 CF_TOKEN_NAME="oracle-k8s-terraform"
-GH_PAT_NAME="oracle-k8s GH Action"
 PLAN_WORKFLOW="plan.yml"
 
 # Secrets the workflows read, in display order.
 ALL_SECRETS=(TF_API_TOKEN TF_USER_OCID TF_TENANCY_OCID TF_PRIVATE_KEY TF_FINGERPRINT
-  TF_CLOUDFLARE_API_TOKEN TF_CLOUDFLARE_ZONE_ID GH_TOKEN)
+  TF_CLOUDFLARE_API_TOKEN TF_CLOUDFLARE_ZONE_ID)
 
 # ---------- output helpers ----------
 if [[ -t 1 ]]; then
@@ -448,81 +446,16 @@ cleanup_cloudflare() {
   ok "Cloudflare token renewed."
 }
 
-# ---------- GH_TOKEN ----------
-renew_github() {
-  title "Renew GH_TOKEN (GitHub fine-grained personal access token)"
-  help "The plan and apply jobs use it to post the plan/apply output as PR comments, and"
-  help "apply uses it to download the saved plan artifact of the PR."
-  STEP=0; TOTAL=4; ((ALL_MODE)) || TOTAL=5
-
-  step "Create a new fine-grained token on GitHub"
-  open_url "https://github.com/settings/personal-access-tokens/new"
-  do_ "Token name: ${B}$GH_PAT_NAME $(date +%Y)${N}"
-  do_ "Expiration: ${B}Custom${N}, about 1 year from today; write the date down"
-  do_ "Resource owner: ${B}${REPO%%/*}${N}"
-  do_ "Repository access: ${B}Only select repositories${N} → ${B}${REPO#*/}${N}"
-  do_ "Permissions → Repository permissions:"
-  do_ "   ${B}Actions: Read-only${N}            (download the plan artifact)"
-  do_ "   ${B}Pull requests: Read and write${N} (plan/apply comments)"
-  do_ "   (Metadata: Read-only is added automatically)"
-  do_ "Click ${B}Generate token${N} and copy it"
-  pause
-
-  step "Paste the new token"
-  help "Input is hidden. The token is tested on this repo before saving."
-  local token code exp
-  while true; do
-    read_secret token "GitHub token"
-    code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
-      "https://api.github.com/repos/$REPO")
-    if [[ $code != 200 ]]; then
-      fail "GitHub returned HTTP $code for $REPO: wrong token or the repo isn't selected."
-      continue
-    fi
-    code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
-      "https://api.github.com/repos/$REPO/actions/artifacts?per_page=1")
-    if [[ $code != 200 ]]; then
-      fail "The token can't read Actions artifacts (HTTP $code): set Actions to Read-only."
-      continue
-    fi
-    exp=$(curl -s -D - -o /dev/null -H "Authorization: Bearer $token" "https://api.github.com/repos/$REPO" \
-      | tr -d '\r' | awk -F': ' 'tolower($1)=="github-authentication-token-expiration"{print $2}')
-    ok "Token works on $REPO${exp:+, expires $exp}."
-    help "Write access to pull requests is proven by the next plan comment on a PR."
-    break
-  done
-
-  step "Save it in GitHub"
-  printf '%s' "$token" | set_secret GH_TOKEN
-  unset token
-
-  if ((ALL_MODE)); then
-    CLEANUPS+=(cleanup_github)
-  else
-    cleanup_github
-  fi
-}
-
-cleanup_github() {
-  step "GitHub: delete the old token and record the expiry"
-  open_url "https://github.com/settings/personal-access-tokens"
-  do_ "Delete the ${B}old${N} oracle-k8s token (keep the one created today)"
-  do_ "Write the new expiry date in the ${B}README.md${N} secrets table (branch + PR)"
-  pause
-  ok "GH_TOKEN renewed."
-}
-
 # ---------- all ----------
 renew_all() {
   ALL_MODE=1
   title "Renew all secrets"
-  help "Order: Terraform Cloud → OCI → Cloudflare → GitHub. Then one plan verifies the"
+  help "Order: Terraform Cloud → OCI → Cloudflare. Then one plan verifies the"
   help "set, and only after that you delete the old credentials."
   confirm "Start?" || exit 0
   renew_tf
   renew_oci
   renew_cloudflare
-  renew_github
   title "Verify and clean up"
   STEP=0; TOTAL=$((1 + ${#CLEANUPS[@]}))
   verify_with_plan
@@ -545,7 +478,6 @@ main() {
     printf '    1) TF_API_TOKEN              Terraform Cloud user token\n'
     printf '    2) OCI API key               TF_PRIVATE_KEY, TF_FINGERPRINT, TF_USER_OCID, TF_TENANCY_OCID\n'
     printf '    3) Cloudflare                TF_CLOUDFLARE_API_TOKEN, TF_CLOUDFLARE_ZONE_ID\n'
-    printf '    4) GH_TOKEN                  GitHub fine-grained token for PR comments\n'
     printf '    v) Only run the verification plan\n'
     printf '    q) Quit\n'
     read -rp "  Choice: " choice
@@ -563,7 +495,6 @@ main() {
     1|tf|TF_API_TOKEN) renew_tf ;;
     2|oci) renew_oci ;;
     3|cf|cloudflare) renew_cloudflare ;;
-    4|gh|github|GH_TOKEN) renew_github ;;
     *) die "Unknown choice: $choice" ;;
   esac
 }
