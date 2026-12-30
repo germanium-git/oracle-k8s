@@ -85,6 +85,29 @@ read_plain() { # read_plain VAR "prompt" "regex" "hint"  (echoed: identifiers, n
   printf -v "$1" '%s' "$_v"
 }
 
+read_oci_config() { # read_oci_config USER_VAR TENANCY_VAR FINGERPRINT_VAR  (pasted OCI configuration preview)
+  local _line _user="" _tenancy="" _fp=""
+  while true; do
+    IFS= read -r _line || die "Input ended before both OCIDs were found."
+    if [[ $_line =~ ocid1\.user\.[A-Za-z0-9._-]+ ]]; then _user="${BASH_REMATCH[0]}"; fi
+    if [[ $_line =~ ocid1\.tenancy\.[A-Za-z0-9._-]+ ]]; then _tenancy="${BASH_REMATCH[0]}"; fi
+    if [[ $_line =~ ([0-9a-f]{2}:){15}[0-9a-f]{2} ]]; then _fp="${BASH_REMATCH[0]}"; fi
+    # Stop only at an empty line, so no pasted line is left over for the next prompt.
+    [[ -z ${_line//[[:space:]]/} ]] || continue
+    [[ -n $_user && -n $_tenancy ]] && break
+    [[ -n $_user ]] || warn "No user OCID yet (ocid1.user.…), paste it."
+    [[ -n $_tenancy ]] || warn "No tenancy OCID yet (ocid1.tenancy.…), paste it."
+  done
+  printf -v "$1" '%s' "$_user"
+  printf -v "$2" '%s' "$_tenancy"
+  printf -v "$3" '%s' "$_fp"
+}
+
+delete_key_file() { # overwrite, then delete (shred -u can crash on Windows drives in WSL)
+  if command -v shred >/dev/null; then shred "$1" 2>/dev/null || true; fi
+  rm -f -- "$1"
+}
+
 open_url() {
   do_ "Open: ${B}$1${N}"
   if command -v wslview >/dev/null; then wslview "$1" >/dev/null 2>&1 || true
@@ -326,9 +349,13 @@ renew_oci() {
   confirm "Does it match?" || die "Wrong key file. Download the key of the new API key and start again."
 
   step "Copy the OCIDs from the Configuration file preview"
-  local user tenancy
-  read_plain user "user= (ocid1.user…)" '^ocid1\.user\.' "That's not a user OCID (starts with ocid1.user.)."
-  read_plain tenancy "tenancy= (ocid1.tenancy…)" '^ocid1\.tenancy\.' "That's not a tenancy OCID (starts with ocid1.tenancy.)."
+  do_ "Copy the ${B}whole${N} preview, paste it here, then press Enter until the script continues:"
+  local user tenancy pasted_fp
+  read_oci_config user tenancy pasted_fp
+  [[ -z $pasted_fp || $pasted_fp == "$fp" ]] \
+    || die "The preview is for another key ($pasted_fp). Nothing was saved."
+  ok "User:    $user"
+  ok "Tenancy: $tenancy"
 
   step "Test the key against the OCI API"
   help "Sends one signed read-only request (get your own user) to $OCI_REGION."
@@ -357,8 +384,7 @@ renew_oci() {
   help "GitHub now holds the key. A copy in Downloads is a credential lying around;"
   help "if you ever need a new one, just run this script again."
   if confirm "Delete ${B}$key${N}?"; then
-    if command -v shred >/dev/null; then shred -u "$key"; else rm -f "$key"; fi
-    ok "Deleted."
+    if delete_key_file "$key"; then ok "Deleted."; else warn "Could not delete it; delete it yourself."; fi
   else
     warn "Kept. Move it somewhere safe (password manager), not in a synced folder."
   fi
