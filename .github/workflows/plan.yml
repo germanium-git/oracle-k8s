@@ -12,6 +12,10 @@ env:
   TERRAFORM_VERSION: "1.10.5"
   TF_IN_AUTOMATION: "True"
 
+permissions:
+  contents: read
+  pull-requests: write  # comment the plan on the PR
+
 jobs:
   terraform_plan:
     runs-on: ubuntu-latest
@@ -43,5 +47,5 @@ jobs:
           terraform_compartment_ocid: ${{ secrets.TF_COMPARTMENT_OCID }}
           terraform_cloudflare_api_token: ${{ secrets.TF_CLOUDFLARE_API_TOKEN }}
           terraform_cloudflare_zone_id: ${{ secrets.TF_CLOUDFLARE_ZONE_ID }}
-          github_token: ${{ secrets.GH_TOKEN }}
+          github_token: ${{ github.token }}
           pr_id: ${{ steps.pr-id.outputs.PR_NUMBER }}

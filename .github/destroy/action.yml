@@ -32,9 +32,6 @@ inputs:
   terraform_cloudflare_zone_id:
     description: 'CloudFlare Zone ID'
     required: true
-  github_token:
-    description: 'GitHub token for auth'
-    required: true
   pr_id:
     description: 'Pull request ID'
     required: true

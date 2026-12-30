@@ -16,7 +16,9 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 | `TF_TENANCY_OCID` | OCI tenancy | same API key, configuration file preview | — |
 | `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-k8s-terraform`, Zone DNS Edit) | |
 | `TF_CLOUDFLARE_ZONE_ID` | Cloudflare zone of those records | Cloudflare → domain → Overview → Zone ID | — |
-| `GH_TOKEN` | Posts plan/apply output as PR comments, downloads the plan artifact | GitHub fine-grained PAT `oracle-k8s GH Action 2026` (Actions: read, Pull requests: read/write) | 2027-12-30 |
+
+PR comments and the plan artifact download use the built-in `github.token`, which GitHub issues for each
+run, so there is nothing to renew. The `permissions` block in each workflow sets what it can do.
 
 `TF_COMPARTMENT_OCID` is referenced by the workflows but not used by the Terraform code
 (`terraform/compartment.tf` is commented out), so it is not set.
@@ -33,5 +35,5 @@ scripts/renew-secrets.sh status   # which secrets exist and when they were last 
 scripts/renew-secrets.sh all      # renew everything, verify once, then delete the old credentials
 ```
 
-Single sections: `tf`, `oci`, `cloudflare`, `github`; `verify` only runs the verification plan.
+Single sections: `tf`, `oci`, `cloudflare`; `verify` only runs the verification plan.
 Requires `gh` (logged in), `curl` and `openssl`. After a renewal, fill in the new expiry dates above.
