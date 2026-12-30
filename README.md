@@ -41,7 +41,8 @@ VMs, because applying one would replace the boot volume.
 
 ## Secrets
 
-The Terraform workflows (`plan.yml`, `apply.yml`, `destroy.yml`) read these repository secrets.
+The Terraform workflows (`plan.yml`, `apply.yml`, `destroy.yml`) read these repository secrets
+(`TF_PLAN_PASSPHRASE` only plan and apply).
 Each one is stored twice: as an **Actions** secret and as a **Dependabot** secret, because workflows
 started by Dependabot can only read Dependabot secrets (without them, the plan fails on every Dependabot PR).
 
@@ -54,6 +55,19 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 | `TF_TENANCY_OCID` | OCI tenancy | same API key, configuration file preview | — |
 | `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-k8s terraform 2026-11-20`, Zone Read + DNS Edit) | 2027-11-20 |
 | `TF_CLOUDFLARE_ZONE_ID` | Cloudflare zone of those records | Cloudflare → domain → Overview → Zone ID | — |
+| `TF_PLAN_PASSPHRASE` | Encrypts the plan artifact between plan and apply | random, see below | never |
+
+A Terraform plan file contains the values of all variables, including the credentials above, and
+artifacts of a public repo can be downloaded by anyone with a GitHub account. The plan workflow
+therefore uploads the plan only encrypted, and apply decrypts it. To replace the passphrase (plans
+made before that can't be applied any more; push to the PR to get a new one):
+
+```bash
+p=$(openssl rand -hex 32)
+printf '%s' "$p" | gh secret set TF_PLAN_PASSPHRASE
+printf '%s' "$p" | gh secret set TF_PLAN_PASSPHRASE --app dependabot
+unset p
+```
 
 PR comments and the plan artifact download use the built-in `github.token`, which GitHub issues for each
 run, so there is nothing to renew. The `permissions` block in each workflow sets what it can do.

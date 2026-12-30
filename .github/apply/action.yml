@@ -35,6 +35,9 @@ inputs:
   github_token:
     description: 'GitHub token for auth'
     required: true
+  plan_passphrase:
+    description: 'Passphrase that encrypts the plan artifact'
+    required: true
   pr_id:
     description: 'Pull request ID'
     required: true
@@ -75,6 +78,23 @@ runs:
         pr: ${{ inputs.pr_id }}
         name: ${{ inputs.pr_id }}-tf-plan
         path: ${{ inputs.terraform_directory }}
+
+    # gpg also exits 0 for a file that isn't encrypted at all, so require its
+    # DECRYPTION_OKAY status: only a plan made with our passphrase is applied.
+    - name: Decrypt Plan
+      working-directory: ${{ inputs.terraform_directory }}
+      shell: bash
+      run: |
+        rm -f tfplan
+        gpg --batch --pinentry-mode loopback --passphrase-fd 3 --status-file gpg-status.txt \
+          --output tfplan --decrypt tfplan.gpg 3<<<"$PLAN_PASSPHRASE"
+        if ! grep -q '^\[GNUPG:\] DECRYPTION_OKAY' gpg-status.txt; then
+          echo "::error::The plan artifact was not encrypted with TF_PLAN_PASSPHRASE."
+          rm -f tfplan
+          exit 1
+        fi
+      env:
+        PLAN_PASSPHRASE: ${{ inputs.plan_passphrase }}
 
     - name: Terraform Apply
       id: apply
