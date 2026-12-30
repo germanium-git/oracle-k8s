@@ -35,6 +35,9 @@ inputs:
   github_token:
     description: 'GitHub token for auth'
     required: true
+  plan_passphrase:
+    description: 'Passphrase that encrypts the plan artifact'
+    required: true
   pr_id:
     description: 'Pull request ID'
     required: true
@@ -52,6 +55,17 @@ runs:
           echo "Dependabot branch detected, stopping workflow."
           exit 1
         fi
+
+    - name: Check plan passphrase
+      if: github.event_name != 'workflow_dispatch'
+      shell: bash
+      run: |
+        if [[ -z "$PLAN_PASSPHRASE" ]]; then
+          echo "::error::TF_PLAN_PASSPHRASE is not set, the plan can't be encrypted."
+          exit 1
+        fi
+      env:
+        PLAN_PASSPHRASE: ${{ inputs.plan_passphrase }}
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
@@ -113,12 +127,28 @@ runs:
         TF_VAR_CLOUDFLARE_API_TOKEN: ${{ inputs.terraform_cloudflare_api_token }}
         TF_VAR_CLOUDFLARE_ZONE_ID: ${{ inputs.terraform_cloudflare_zone_id }}
 
+    # A plan file contains the values of all variables, including the OCI key and
+    # the Cloudflare token, and anyone can download artifacts of a public repo.
+    - name: Encrypt Plan
+      if: github.event_name != 'workflow_dispatch'
+      working-directory: ${{ inputs.terraform_directory }}
+      shell: bash
+      run: |
+        gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+          --symmetric --cipher-algo AES256 --output tfplan.gpg tfplan 3<<<"$PLAN_PASSPHRASE"
+        rm tfplan
+      env:
+        PLAN_PASSPHRASE: ${{ inputs.plan_passphrase }}
+
     - name: Save Artifact
+      if: github.event_name != 'workflow_dispatch'
       id: save-artifact
       uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.pr_id }}-tf-plan
-        path: ${{ inputs.terraform_directory }}/tfplan
+        path: ${{ inputs.terraform_directory }}/tfplan.gpg
+        if-no-files-found: error
+        retention-days: 7
 
     - name: Comment Plan
       if: github.event_name != 'workflow_dispatch'
@@ -134,4 +164,4 @@ runs:
           ${{ steps.plan.outputs.plan }}
           ```
 
-          Plan saved to GH artifacts.
+          Encrypted plan saved to GH artifacts for 7 days.

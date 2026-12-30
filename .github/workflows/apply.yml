@@ -49,5 +49,6 @@ jobs:
           terraform_compartment_ocid: ${{ secrets.TF_COMPARTMENT_OCID }}
           terraform_cloudflare_api_token: ${{ secrets.TF_CLOUDFLARE_API_TOKEN }}
           terraform_cloudflare_zone_id: ${{ secrets.TF_CLOUDFLARE_ZONE_ID }}
+          plan_passphrase: ${{ secrets.TF_PLAN_PASSPHRASE }}
           github_token: ${{ github.token }}
           pr_id: ${{ steps.pr-id.outputs.PR_NUMBER }}

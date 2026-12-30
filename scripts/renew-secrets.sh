@@ -30,7 +30,7 @@ PLAN_WORKFLOW="plan.yml"
 
 # Secrets the workflows read, in display order.
 ALL_SECRETS=(TF_API_TOKEN TF_USER_OCID TF_TENANCY_OCID TF_PRIVATE_KEY TF_FINGERPRINT
-  TF_CLOUDFLARE_API_TOKEN TF_CLOUDFLARE_ZONE_ID)
+  TF_CLOUDFLARE_API_TOKEN TF_CLOUDFLARE_ZONE_ID TF_PLAN_PASSPHRASE)
 
 # ---------- output helpers ----------
 if [[ -t 1 ]]; then
