@@ -22,10 +22,10 @@
 set -euo pipefail
 
 TFC_ORG="mygermanium"
-TFC_WORKSPACE="oracle-k8s"
-TFC_TOKEN_NAME="gh-oracle-k8s"
+TFC_WORKSPACE="oracle-vm"
+TFC_TOKEN_NAME="gh-oracle-vm"
 OCI_REGION="eu-frankfurt-1"
-CF_TOKEN_NAME="oracle-k8s-terraform"
+CF_TOKEN_NAME="oracle-vm-terraform"
 PLAN_WORKFLOW="plan.yml"
 
 # Secrets the workflows read, in display order.
@@ -134,8 +134,8 @@ preflight() {
   done
   gh auth status >/dev/null 2>&1 || die "gh is not logged in. Run: gh auth login"
   REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null) \
-    || die "Run this from inside the oracle-k8s repo."
-  [[ $REPO == */oracle-k8s ]] || warn "Expected the oracle-k8s repo, got $REPO."
+    || die "Run this from inside the oracle-vm repo."
+  [[ $REPO == */oracle-vm ]] || warn "Expected the oracle-vm repo, got $REPO."
   ok "GitHub repo: $REPO"
 }
 
@@ -154,7 +154,7 @@ show_status() {
   printf '\n'
   help "Dates are when each secret was last set, not when the credential expires."
   help "TF_COMPARTMENT_OCID is referenced by the workflows but not used by the Terraform"
-  help "code (terraform/compartment.tf is commented out), so it is not needed."
+  help "code (everything is in the root compartment), so it is not needed."
 }
 
 # ---------- verification via a Terraform plan ----------
@@ -467,7 +467,7 @@ renew_all() {
 
 # ---------- main ----------
 main() {
-  title "Secret renewal for the oracle-k8s Terraform workflows"
+  title "Secret renewal for the oracle-vm Terraform workflows"
   preflight
 
   local choice="${1:-}"
