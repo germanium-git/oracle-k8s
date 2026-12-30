@@ -204,7 +204,7 @@ renew_tf() {
   title "Renew TF_API_TOKEN (Terraform Cloud user token)"
   help "The workflows use this token to log in to Terraform Cloud, which holds the"
   help "Terraform state of workspace $TFC_ORG/$TFC_WORKSPACE (backend \"remote\")."
-  STEP=0; TOTAL=4; ((ALL_MODE)) || TOTAL=6
+  STEP=0; TOTAL=3; ((ALL_MODE)) || TOTAL=5
 
   step "Create a new token in Terraform Cloud"
   help "Create a user token (an organization token can't run plans)."
@@ -251,7 +251,7 @@ cleanup_tf() {
   step "Terraform Cloud: delete the old token and record the expiry"
   help "Only delete the old token once the verification plan passed."
   open_url "https://app.terraform.io/app/settings/tokens"
-  do_ "Delete the ${B}old${N} token used by this repo (the one with the earlier expiry)"
+  do_ "Delete the ${B}old${N} token used by this repo (check the creation date; keep the one created today)"
   do_ "Write the new expiry date in the ${B}README.md${N} secrets table (branch + PR)"
   do_ "Add a calendar reminder ~2 weeks before the new expiry"
   pause
