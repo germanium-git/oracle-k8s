@@ -52,7 +52,7 @@ started by Dependabot can only read Dependabot secrets (without them, the plan f
 | `TF_FINGERPRINT` | Fingerprint of that API key | same API key | — |
 | `TF_USER_OCID` | OCI user the API key belongs to | same API key, configuration file preview | — |
 | `TF_TENANCY_OCID` | OCI tenancy | same API key, configuration file preview | — |
-| `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-k8s-terraform`, Zone DNS Edit) | |
+| `TF_CLOUDFLARE_API_TOKEN` | Creates the VMs' DNS A records | Cloudflare → My Profile → API Tokens (`oracle-k8s terraform 2026-11-20`, Zone Read + DNS Edit) | 2027-11-20 |
 | `TF_CLOUDFLARE_ZONE_ID` | Cloudflare zone of those records | Cloudflare → domain → Overview → Zone ID | — |
 
 PR comments and the plan artifact download use the built-in `github.token`, which GitHub issues for each
