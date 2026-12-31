@@ -66,7 +66,17 @@ oci setup config   # user and tenancy OCID, region eu-frankfurt-1, generate a ne
 Then add the generated public key in the OCI console: *My profile → Tokens and keys → API keys → Add API key*.
 Some calls can fail with `401 NotAuthenticated` for the first few minutes.
 
-This key is separate from the one in the GitHub secrets: don't delete it when cleaning up after a renewal.
+### OCI API keys
+
+The OCI user has two API keys, listed in the console under *My profile → Tokens and keys*:
+
+| Fingerprint | Created | Used by | Private key |
+|:------------|:--------|:--------|:------------|
+| `40:1c:cd:57:…:50:43:3c` | 2026-12-30 | GitHub workflows (Terraform) | secret `TF_PRIVATE_KEY` |
+| `88:8e:b6:f9:…:a5:72:53` | 2026-12-31 | `oci` on the admin's computer | `~/.oci/oci_api_key_oracle_vm.pem` |
+
+`scripts/renew-secrets.sh oci` replaces only the GitHub key. When it asks you to delete the old key,
+keep the one used by `oci`. Update this table after replacing either key.
 
 ## Secrets
 
