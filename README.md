@@ -40,6 +40,44 @@ Influx.md             manual setup of Docker, Portainer and InfluxDB on a VM
 New VMs get the newest Ubuntu 24.04 image. Image changes are ignored for existing
 VMs, because applying one would replace the boot volume.
 
+## OCI CLI
+
+Check the status of the VMs (use `--profile NAME` for another account in `~/.oci/config`):
+
+```bash
+export SUPPRESS_LABEL_WARNING=True   # optional: hides the API key label warning
+
+oci search resource structured-search \
+  --query-text 'query instance resources' \
+  --query 'data.items[].{name:"display-name",state:"lifecycle-state"}' --output table
+```
+
+Use `oci` for looking things up; make changes through Terraform.
+
+On a new computer, install it first:
+
+```bash
+python3 -m venv ~/.venvs/oci-cli
+~/.venvs/oci-cli/bin/pip install oci-cli
+mkdir -p ~/.local/bin && ln -s ~/.venvs/oci-cli/bin/oci ~/.local/bin/oci
+oci setup config   # user and tenancy OCID, region eu-frankfurt-1, generate a new API key
+```
+
+Then add the generated public key in the OCI console: *My profile → Tokens and keys → API keys → Add API key*.
+Some calls can fail with `401 NotAuthenticated` for the first few minutes.
+
+### OCI API keys
+
+The OCI user has two API keys, listed in the console under *My profile → Tokens and keys*:
+
+| Fingerprint | Created | Used by | Private key |
+|:------------|:--------|:--------|:------------|
+| `40:1c:cd:57:…:50:43:3c` | 2026-12-30 | GitHub workflows (Terraform) | secret `TF_PRIVATE_KEY` |
+| `88:8e:b6:f9:…:a5:72:53` | 2026-12-31 | `oci` on the admin's computer | `~/.oci/oci_api_key_oracle_vm.pem` |
+
+`scripts/renew-secrets.sh oci` replaces only the GitHub key. When it asks you to delete the old key,
+keep the one used by `oci`. Update this table after replacing either key.
+
 ## Secrets
 
 The Terraform workflows (`plan.yml`, `apply.yml`, `destroy.yml`) read these repository secrets
